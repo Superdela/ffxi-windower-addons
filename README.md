@@ -17,7 +17,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Addon | Commands | What it does |
 |---|---|---|
 | AminonTP | `//atp` | Aminon helper |
-| AutoTrump | `//at` | Trust/trump helper |
+| AutoTrump | `//at` | Manages Trump Cards and grabs card cases from any available bag to keep you stocked. Warns when cards are low. |
 | Balthier | `//bal` | |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
 | Meow | `//meow` | It Meows |
