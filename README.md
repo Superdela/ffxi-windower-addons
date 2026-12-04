@@ -20,7 +20,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | AutoTrump | `//at` | Trust/trump helper |
 | Balthier | `//bal` | |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
-| Meow | `//meow` | |
+| Meow | `//meow` | It Meows |
 | OpenSesame | `//os` | Opens doors for you, even when it shouldn't. Has a door ignore list for specific doors you don't want opened: `//os ignore [name]` adds or removes a door (no name = current target), `//os list` shows the list. |
 | PartyDistance | `//pdist` | Shows distance to party members |
 | Penance | `//pen` | |
