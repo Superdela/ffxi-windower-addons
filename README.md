@@ -18,7 +18,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 |---|---|---|
 | AminonTP | `//atp` | Aminon helper |
 | AutoTrump | `//at` | Manages Trump Cards and grabs card cases from any available bag to keep you stocked. Warns when cards are low. |
-| Balthier | `//bal` | |
+| Balthier | `//bal` | He is the leading man. Manages the clipping plane and FPS of foreground and background instances. |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
 | Meow | `//meow` | It Meows |
 | OpenSesame | `//os` | Opens doors for you, even when it shouldn't. Has a door ignore list for specific doors you don't want opened: `//os ignore [name]` adds or removes a door (no name = current target), `//os list` shows the list. |
