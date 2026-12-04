@@ -17,10 +17,8 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Addon | Commands | What it does |
 |---|---|---|
 | AminonTP | `//atp` | Aminon helper |
-| AutoEscha | `//es` | Pops Escha / Reisenjima NMs from nearby ???. Stops on death, zoning, GM messages and tells. |
 | AutoTrump | `//at` | Trust/trump helper |
 | Balthier | `//bal` | |
-| Bridge | `//br` | Sends commands between Windower instances, including across PCs that share a Windower folder |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
 | Meow | `//meow` | |
 | OpenSesame | | |
