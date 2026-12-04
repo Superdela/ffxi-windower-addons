@@ -26,8 +26,11 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Penance | `//pen` | Tracks Penance and displays a timer. Posts 2 warnings to party chat near the end of the duration. |
 | QuestionMarkers | `//qm` | Puts a ring around ??? targets. You can also choose other targets to ring: `//qm add <name>`, `//qm remove <name>`, `//qm list` (names are case-sensitive and saved to `data/settings.xml`). Includes a native DLL (`libs/_TargetRing.dll`) built from `src/`. Ring graphic and ring-drawing function by **BroGuyPal**. |
 | Relock | `//relock` | Manages lockstyles across multiple instances. |
-| RemoteEquip | `//remoteequip` | Gear viewer with SP ability timers and inventory. Works with a companion executable (`RemoteEquip.exe`) that shows every character's gear in one window and lets you change gear from it. The addon talks to it over local UDP ports 19890/19891. Run `icon_extractor.lua` to build the `icons/` folder. |
 | SortieRadar | `//sr` | Sortie HUD |
+
+## Also by Psyn
+
+- [RemoteEquip](https://github.com/Superdela/RemoteEquip): multibox gear viewer, addon and companion app.
 
 ## Warning
 

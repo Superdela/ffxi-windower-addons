@@ -6,7 +6,6 @@
 
 !/SortieRadar/
 !/HotSegs/
-!/RemoteEquip/
 !/PartyDistance/
 !/Relock/
 !/AminonTP/
@@ -22,9 +21,6 @@ data/
 backup/
 *.bak
 *.bak*
-
-# RemoteEquip icons are extracted from the game client by icon_extractor.lua
-/RemoteEquip/icons/
 
 # Build output
 build/
