@@ -1,6 +1,6 @@
 _addon.name = 'QuestionMarkers'
 _addon.author = 'Psyn'
-_addon.version = '3.1.0'
+_addon.version = '3.2.0'
 _addon.commands = {'qm', 'questionmarkers'}
 
 local addon_path = windower.addon_path:gsub('\\', '/')
@@ -12,14 +12,27 @@ local loaded, load_error = pcall(require, '_TargetRing')
 local QUEST_RING_COLOR = 0xE6FFD700 
 local QUEST_RING_RADIUS = 0.85       -- Radius of the ring under the ???
 
--- Names to highlight (Case-sensitive)
-local TARGET_NAMES = {
-    ['???'] = true,
-    ['Point'] = true,
-    ['Target Point'] = true,
-    ['Warmachine'] = true,
-    ['Ethereal Ingress'] = true,
-}
+-- Names to highlight (Case-sensitive).
+-- Saved to data/settings.xml (shared by all characters) as a comma-separated list.
+-- The defaults below are used until the list is first changed with //qm add or remove.
+local config = require('config')
+local settings = config.load({
+    targets = '???,Point,Target Point,Warmachine,Ethereal Ingress',
+})
+
+local TARGET_NAMES = {}
+for name in tostring(settings.targets):gmatch('[^,]+') do
+    name = name:match('^%s*(.-)%s*$')
+    if name ~= '' then TARGET_NAMES[name] = true end
+end
+
+local function save_targets()
+    local names = {}
+    for name in pairs(TARGET_NAMES) do names[#names + 1] = name end
+    table.sort(names)
+    settings.targets = table.concat(names, ',')
+    config.save(settings, 'all')
+end
 
 local function chat(color, message)
     windower.add_to_chat(color, 'QuestionMarkers: ' .. message)
@@ -75,12 +88,22 @@ windower.register_event('addon command', function(command, ...)
         _TargetRing.stop()
         chat(207, 'disabled')
     elseif command == 'add' and args[1] then
-        local name = table.concat(args, ' ')
+        local name = table.concat(args, ' '):match('^%s*(.-)%s*$')
+        if name:find(',', 1, true) then
+            chat(167, 'Names cannot contain commas.')
+            return
+        end
         TARGET_NAMES[name] = true
+        save_targets()
         chat(207, 'Added highlight target: ' .. name)
     elseif command == 'remove' and args[1] then
-        local name = table.concat(args, ' ')
+        local name = table.concat(args, ' '):match('^%s*(.-)%s*$')
+        if not TARGET_NAMES[name] then
+            chat(167, 'Not in the list (names are case-sensitive): ' .. name)
+            return
+        end
         TARGET_NAMES[name] = nil
+        save_targets()
         chat(207, 'Removed highlight target: ' .. name)
     elseif command == 'list' then
         chat(207, 'Active highlight targets:')
