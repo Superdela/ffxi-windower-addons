@@ -21,11 +21,11 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Balthier | `//bal` | |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
 | Meow | `//meow` | |
-| OpenSesame | | |
+| OpenSesame | `//os` | Opens doors for you, even when it shouldn't. |
 | PartyDistance | `//pdist` | Shows distance to party members |
 | Penance | `//pen` | |
 | QuestionMarkers | `//qm` | Highlights ??? targets. Includes a native DLL (`libs/_TargetRing.dll`) built from `src/`. |
-| Relock | | |
+| Relock | `//relock` | Manages lockstyles across multiple instances. |
 | RemoteEquip | `//remoteequip` | Gear viewer with SP ability timers and inventory. Run `icon_extractor.lua` to build the `icons/` folder. |
 | SortieRadar | `//sr` | Sortie HUD |
 
