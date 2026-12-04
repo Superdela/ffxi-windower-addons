@@ -16,7 +16,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 
 | Addon | Commands | What it does |
 |---|---|---|
-| AminonTP | `//atp` | Aminon helper |
+| AminonTP | `//atp` | Tracks Absorb-TP and reports to chat when an absorb is high. HUD shows the cooldown on multibox instances. |
 | AutoTrump | `//at` | Manages Trump Cards and grabs card cases from any available bag to keep you stocked. Warns when cards are low. |
 | Balthier | `//bal` | He is the leading man. Manages the clipping plane and FPS of foreground and background instances. |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
