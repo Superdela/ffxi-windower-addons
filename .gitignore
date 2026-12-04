@@ -1,0 +1,32 @@
+# Repo lives in Windower/addons. Ignore everything, then allow only the
+# addons we publish.
+/*
+!/.gitignore
+!/README.md
+
+!/SortieRadar/
+!/HotSegs/
+!/RemoteEquip/
+!/AutoEscha/
+!/Bridge/
+!/PartyDistance/
+!/Relock/
+!/AminonTP/
+!/AutoTrump/
+!/Penance/
+!/Balthier/
+!/QuestionMarkers/
+!/OpenSesame/
+!/Meow/
+
+# Per-user data: settings, logs, character names
+data/
+backup/
+*.bak
+*.bak*
+
+# RemoteEquip icons are extracted from the game client by icon_extractor.lua
+/RemoteEquip/icons/
+
+# Build output
+build/
