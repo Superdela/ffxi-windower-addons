@@ -21,7 +21,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Balthier | `//bal` | |
 | HotSegs | `//hs` | Sheol C segment HUD. Posts the total on zone-out, then resets. |
 | Meow | `//meow` | |
-| OpenSesame | `//os` | Opens doors for you, even when it shouldn't. |
+| OpenSesame | `//os` | Opens doors for you, even when it shouldn't. Has a door ignore list for specific doors you don't want opened: `//os ignore [name]` adds or removes a door (no name = current target), `//os list` shows the list. |
 | PartyDistance | `//pdist` | Shows distance to party members |
 | Penance | `//pen` | |
 | QuestionMarkers | `//qm` | Highlights ??? targets. Includes a native DLL (`libs/_TargetRing.dll`) built from `src/`. |
