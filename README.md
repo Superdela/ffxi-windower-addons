@@ -23,7 +23,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Meow | `//meow` | It Meows |
 | OpenSesame | `//os` | Opens doors for you, even when it shouldn't. Has a door ignore list for specific doors you don't want opened: `//os ignore [name]` adds or removes a door (no name = current target), `//os list` shows the list. |
 | PartyDistance | `//pdist` | Shows distance to party members |
-| Penance | `//pen` | |
+| Penance | `//pen` | Tracks Penance and displays a timer. Posts 2 warnings to party chat near the end of the duration. |
 | QuestionMarkers | `//qm` | Highlights ??? targets. Includes a native DLL (`libs/_TargetRing.dll`) built from `src/`. |
 | Relock | `//relock` | Manages lockstyles across multiple instances. |
 | RemoteEquip | `//remoteequip` | Gear viewer with SP ability timers and inventory. Run `icon_extractor.lua` to build the `icons/` folder. |
