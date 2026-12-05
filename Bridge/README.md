@@ -21,8 +21,6 @@ every PC.
 | `//br <name> follow` | `<name>` follows you, even if they're on the other PC. Repeat to stop. |
 | `//br all follow` or `//br follow` | Everyone follows you. Repeat to stop. |
 | `//br stop` | Everyone stops following. |
-| `//br sge <args>` | Runs a Sage command on both PCs. |
-| `//br sgefollow <cmd>` | Sets how the other PC follows you after `//br sge ... follow` (`{name}` = you). |
 | `//br` | Status: on/off, hub or not, this PC's IP, peers, port. |
 | `//br on` / `//br off` | Turn Bridge on, or off as a kill switch. |
 | `//br ping` | Test the connection to the other PC(s). |
@@ -41,7 +39,7 @@ every PC.
 - **Windower 4 on every PC.**
 - **The Send addon** (comes with Windower) **loaded in every game window**, on every PC.
   `//br send` hands commands to Send.
-- Optional: **Superwarp** for the warp commands, and **Sage** for `//br sge`.
+- Optional: **Superwarp** for the warp commands.
 
 ---
 
@@ -154,7 +152,6 @@ Settings live in `Bridge/data/settings.xml`:
 - `port`: UDP port (default 13580). Must be the same on every PC, and the firewall rule must match.
 - `peers`: comma-separated IPs of every PC.
 - `max_rate`: flood guard limit in messages per second (default 60).
-- `sge_follow`: command the other PC runs after `//br sge ... follow`.
 
 ---
 
