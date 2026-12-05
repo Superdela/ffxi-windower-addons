@@ -19,6 +19,7 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | AminonTP | `//atp` | Tracks Absorb-TP and reports to chat when an absorb is high. HUD shows the cooldown on multibox instances. |
 | AutoTrump | `//at` | Manages Trump Cards and grabs card cases from any available bag to keep you stocked. Warns when cards are low. |
 | Balthier | `//bal` | He is the leading man. Manages the clipping plane and FPS of foreground and background instances. |
+| Bridge | `//br` | Enables commands between PCs: `//br send` works like `//send` but reaches every PC on your LAN, plus cross-PC Superwarp and follow. **Early development; setup is specific:** follow [Bridge/README.md](Bridge/README.md) step by step. |
 | HotSegs | `//hs` | Sheol C segment HUD (total, run time, last run). Posts the total to party after zoning out, then resets. `//hs show` shows the HUD anywhere so you can drag it. |
 | Meow | `//meow` | It Meows |
 | OpenSesame | `//os` | Opens doors for you, even when it shouldn't. Has a door ignore list for specific doors you don't want opened: `//os ignore [name]` adds or removes a door (no name = current target), `//os list` shows the list. |
