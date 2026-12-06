@@ -17,6 +17,8 @@ Settings and logs are created in each addon's `data/` folder on first run.
 | Addon | Commands | What it does |
 |---|---|---|
 | AminonTP | `//atp` | Tracks Absorb-TP and reports to chat when an absorb is high. HUD shows the cooldown on multibox instances. |
+| AutoSynergy | `//asyn` | Automates synergy at the Synergy Furnace: claims it, trades your ingredients, feeds fewell to match the targets, handles overload/pressure/impurity and loops. Record one synergy by hand first. See [AutoSynergy/README.md](AutoSynergy/README.md). |
+| AutoSynergySkilling | `//synskill` | Synergy skill-ups: same loop as AutoSynergy, but keeps feeding fewell until the synergy fails. Don't load both at once. See [AutoSynergySkilling/README.md](AutoSynergySkilling/README.md). |
 | AutoTrump | `//at` | Manages Trump Cards and grabs card cases from any available bag to keep you stocked. Warns when cards are low. |
 | Balthier | `//bal` | He is the leading man. Manages the clipping plane and FPS of foreground and background instances. |
 | Bridge | `//br` | Enables commands between PCs: `//br send` works like `//send` but reaches every PC on your LAN, plus cross-PC Superwarp and follow. **Early development; setup is specific:** follow [Bridge/README.md](Bridge/README.md) step by step. |
