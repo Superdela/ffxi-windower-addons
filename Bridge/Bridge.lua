@@ -1,6 +1,6 @@
 _addon.name = 'Bridge'
 _addon.author = 'Psyn'
-_addon.version = '1.2.1'
+_addon.version = '1.3.0'
 _addon.commands = {'bridge', 'br'}
 
 --[[
@@ -183,6 +183,42 @@ local ZONE_SUPPRESS = 3
 local ZONE_MIN = 1.0 ^ 2
 local POS_INTERVAL = 0.1         -- leader position broadcasts per second = 10
 local POS_STALE = 3              -- no position for this long = stand still
+local TRAIL_STEP = 1.0 ^ 2       -- leader must move this far before a new breadcrumb
+local TRAIL_REACH = 1.5 ^ 2      -- a breadcrumb this close counts as reached
+local TRAIL_DIRECT = 3 ^ 2       -- this close to the leader: skip the trail, go straight
+local TRAIL_MAX = 600            -- breadcrumbs kept (about 600 yalms of path)
+
+-- Breadcrumbs: followers walk the leader's own path instead of a straight
+-- line, so they go around walls and corners the way the leader did.
+local trail = {}
+
+local function trail_clear() trail = {} end
+
+local function trail_add(zone, x, y)
+    local last = trail[#trail]
+    if last and last.zone ~= zone then trail = {} last = nil end
+    if last and (x - last.x) ^ 2 + (y - last.y) ^ 2 < TRAIL_STEP then return end
+    trail[#trail + 1] = {zone = zone, x = x, y = y}
+    if #trail > TRAIL_MAX then table.remove(trail, 1) end
+end
+
+-- next point to run at: drop crumbs we've reached (or passed), return the first left
+local function trail_next(me)
+    local n = #trail
+    if n == 0 then return nil end
+    -- the furthest crumb we're already standing on: everything up to it is done
+    local cut = 0
+    for i = n, 1, -1 do
+        local c = trail[i]
+        if (c.x - me.x) ^ 2 + (c.y - me.y) ^ 2 < TRAIL_REACH then cut = i break end
+    end
+    if cut > 0 then
+        local rest = {}
+        for i = cut + 1, n do rest[#rest + 1] = trail[i] end
+        trail = rest
+    end
+    return trail[1]
+end
 
 local fol = {
     lead = false,        -- this window is the leader
@@ -252,7 +288,7 @@ local function handle_follow(body)
                 chat(wl == '@all' and 'Everyone is following you.' or (wl:sub(1, 1):upper() .. wl:sub(2) .. ' is following you.'))
             elseif wl == mine or wl == '@all' then
                 stop_running()
-                fol.casting, fol.target = nil, nil
+                fol.casting, fol.target = nil, nil; trail_clear()
                 fol.name = ll
                 chat('Following ' .. leader .. '.')
                 log('follow: following %s', leader)
@@ -270,7 +306,7 @@ local function handle_follow(body)
                 end
             end
             if (wl == mine or wl == '@all') and fol.name and (ll == '*' or ll == fol.name) then
-                fol.name, fol.target = nil, nil
+                fol.name, fol.target = nil, nil; trail_clear()
                 fol.running = true
                 stop_running()
                 chat('Stopped following.')
@@ -282,6 +318,7 @@ local function handle_follow(body)
         if name and fol.name and name:lower() == fol.name then
             fol.target = {zone = tonumber(zone), x = tonumber(x), y = tonumber(y)}
             fol.target_time = now()
+            trail_add(fol.target.zone, fol.target.x, fol.target.y)
         end
         return true
     elseif kind == 'fzone' then
@@ -327,8 +364,16 @@ windower.register_event('prerender', function()
 
     local d = dist_sq(fol.target, me)
     if fol.target.zone == info.zone and d > FOLLOW_MIN and d < FOLLOW_MAX then
-        local len = math.max(1, math.sqrt(d))
-        windower.ffxi.run((fol.target.x - me.x) / len, (fol.target.y - me.y) / len)
+        -- walk the leader's breadcrumbs; straight line when close
+        local goal = fol.target
+        if d <= TRAIL_DIRECT then
+            trail_clear()                  -- caught up: old crumbs are behind us now
+        else
+            goal = trail_next(me) or fol.target
+        end
+        local gx, gy = goal.x - me.x, goal.y - me.y
+        local len = math.max(0.1, math.sqrt(gx * gx + gy * gy))
+        windower.ffxi.run(gx / len, gy / len)
         fol.running = true
     else
         stop_running()
