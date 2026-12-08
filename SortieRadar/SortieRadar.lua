@@ -1,6 +1,6 @@
 _addon.name = 'SortieRadar'
 _addon.author = 'Psyn'
-_addon.version = '1.1.0'
+_addon.version = '1.2.0'
 _addon.commands = {'sr', 'sortieradar'}
 
 local packets = require('packets')
@@ -13,6 +13,17 @@ local TRACK_RETRY = 10      -- seconds without a widescan update before re-reque
 local BITZER_PING = 5       -- seconds between update requests when the Bitzer isn't loaded
 local BOSS_EXIT_DIST = 100  -- yalms from the boss arena landing spot that counts as "left the boss room"
 local WARP_TOLERANCE = 3.0
+-- West side (zone-in corridor), measured in game with //sr pos:
+--   y > OVERLAP_N -> A only, OVERLAP_S..OVERLAP_N -> A + D, y < OVERLAP_S -> D only
+local WEST_X = -700         -- the band applies west of this x (D device at x -576 stays D)
+local OVERLAP_N = 100
+local OVERLAP_S = -235
+local START_EXTRA = 'D'     -- also show this sector's NM while in the overlap band
+local DUAL_SWAP = 3         -- seconds per NM when alternating the widescan track
+
+local function in_start_area(x, y, z)
+    return z <= -100 and z >= -190 and x <= WEST_X and y >= OVERLAP_S and y <= OVERLAP_N
+end
 
 local defaults = {
     pos = {x = 25, y = 200},
@@ -104,6 +115,9 @@ local state = {
     last_poll = 0,
     nm = {x = 0, y = 0, z = 0, status = 'Querying...'},
     bitzer = {x = 0, y = 0, z = 0, status = 'Querying...'},
+    dual = nil,                     -- extra sector shown in the zone-in area
+    nm2 = {x = 0, y = 0, z = 0, status = 'Querying...'},
+    tracking_index = nil,           -- index the widescan track currently points at
     track_sent_at = -math.huge,     -- last time we sent a widescan track request
     last_track_update = -math.huge, -- last time the server sent us a track update
     bitzer_ping_at = -math.huge,
@@ -143,6 +157,7 @@ local function request_track(index)
         ['_junk1'] = 0,
     }))
     state.track_sent_at = os.clock()
+    state.tracking_index = index
 end
 
 local function cancel_widescan()
@@ -220,6 +235,14 @@ local function evaluate_upper_floor(x, y, z)
     -- Strictly ignore if in Basement (z > -100) or inside an Upper Boss Room (z < -190)
     if z > -100 or z < -190 then return nil end
 
+    -- West side: A in the north and the overlap band (D shown as extra), D south of it
+    if x <= WEST_X then
+        return y >= OVERLAP_S and 'A' or 'D'
+    end
+
+    -- Between the west side and the hub: north of the D corridor belongs to A
+    if x <= -560 and y > 25 then return 'A' end
+
     -- Central Hub & 4 Wing Corridors
     if y >= 15 and x >= -560 and x <= -360 then
         return 'A'
@@ -272,7 +295,8 @@ local function render_hud()
     local lines = T{}
 
     -- Header: title left, sector badge right
-    local title, badge = 'SORTIE RADAR', '[ ' .. state.sector .. ' ]'
+    local title = 'SORTIE RADAR'
+    local badge = '[ ' .. state.sector .. (state.dual and (' + ' .. state.dual) or '') .. ' ]'
     lines:insert(col(C.title, title) .. string.rep(' ', width - #title - #badge) .. col(C.sector, badge))
     lines:insert(rule)
 
@@ -294,6 +318,12 @@ local function render_hud()
     end
 
     target_lines('NM ', data.nm.name, state.nm)
+
+    -- Zone-in area: second NM
+    if state.dual then
+        lines:insert(rule)
+        target_lines('NM ', SECTORS[state.dual].nm.name, state.nm2)
+    end
 
     -- Bitzer (E-H only)
     if data.bitzer then
@@ -331,18 +361,27 @@ windower.register_event('incoming chunk', function(id, data)
     if not s_data then return end
 
     local p = packets.parse('incoming', data)
-    if p['Index'] ~= s_data.nm.index then return end
+    local t
+    if p['Index'] == s_data.nm.index then
+        t = state.nm
+    elseif state.dual and p['Index'] == SECTORS[state.dual].nm.index then
+        t = state.nm2
+    else
+        return
+    end
     if p['Status'] ~= 1 then
         -- Server reset the track (zone/new scan): allow a re-request on the next poll
-        state.last_track_update = -math.huge
-        state.track_sent_at = -math.huge
+        if not state.dual then
+            state.last_track_update = -math.huge
+            state.track_sent_at = -math.huge
+        end
         return
     end
     if p['X'] == 0 and p['Y'] == 0 and p['Z'] == 0 then
-        state.nm.status = 'Dead / Despawned'
+        t.status = 'Dead / Despawned'
     else
-        state.nm.x, state.nm.y, state.nm.z = p['X'], p['Y'], p['Z']
-        state.nm.status = 'Tracked'
+        t.x, t.y, t.z = p['X'], p['Y'], p['Z']
+        t.status = 'Tracked'
     end
     state.last_track_update = os.clock()
 end)
@@ -390,10 +429,29 @@ windower.register_event('prerender', function()
     if state.enabled and state.sector ~= 'Boss' then
         local s_data = SECTORS[state.sector]
         if s_data then
-            -- Re-request the track only if updates stopped (not when the NM is known dead)
-            if state.nm.status ~= 'Dead / Despawned'
+            -- Zone-in area: also show the extra sector's NM, alternating the single widescan track
+            local was_dual = state.dual
+            if state.sector == 'A' and player and in_start_area(player.x, player.y, player.z) then
+                state.dual = START_EXTRA
+            else
+                state.dual = nil
+            end
+            if state.dual and not was_dual then
+                state.nm2 = {x = 0, y = 0, z = 0, status = 'Querying...'}
+            end
+
+            if state.dual then
+                if now - state.track_sent_at >= DUAL_SWAP then
+                    local other = SECTORS[state.dual].nm.index
+                    request_track(state.tracking_index == s_data.nm.index and other or s_data.nm.index)
+                end
+            elseif state.tracking_index ~= s_data.nm.index then
+                -- Just left the zone-in area while the track pointed at the extra NM
+                request_track(s_data.nm.index)
+            elseif state.nm.status ~= 'Dead / Despawned'
                 and now - state.last_track_update >= TRACK_RETRY
                 and now - state.track_sent_at >= TRACK_RETRY then
+                -- Re-request the track only if updates stopped (not when the NM is known dead)
                 request_track(s_data.nm.index)
             end
             if s_data.bitzer then
